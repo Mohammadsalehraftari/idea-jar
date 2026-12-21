@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Idea jar</title>
+  <meta name="description" content="Ideas I'm exploring and building.">
+  <meta property="og:title" content="Idea jar">
+  <meta property="og:description" content="Ideas I'm exploring and building.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4.5' fill='%237c83f0'/></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@400;500;700&family=Vazirmatn:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="#top" data-t="logo"></a>
+    <div>
+      <button id="lang" type="button"></button>
+      <button id="theme" type="button" aria-label="Switch light or dark theme">◐</button>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header>
+      <div>
+        <h1 data-t="title"></h1>
+        <p data-t="intro"></p>
+        <a class="button" href="#ideas" data-t="cta"></a>
+      </div>
+      <canvas id="orb" aria-hidden="true"></canvas>
+    </header>
+
+    <section id="ideas">
+      <h2 data-t="heading"></h2>
+      <div class="tools">
+        <input id="search" type="search">
+        <div id="filters"></div>
+      </div>
+      <div id="grid"></div>
+      <p id="empty" data-t="empty" hidden></p>
+    </section>
+
+    <section class="about">
+      <h2 data-t="aboutTitle"></h2>
+      <p data-t="about"></p>
+      <a class="button" id="contact" target="_blank" rel="noopener" data-t="contact"></a>
+    </section>
+  </main>
+
+  <dialog id="detail">
+    <small></small><h3></h3><p></p>
+    <form method="dialog"><button data-t="close"></button></form>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
