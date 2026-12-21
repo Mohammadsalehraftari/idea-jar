@@ -1,239 +1,59 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0}</style>
-<title>For you</title>
-<meta name="claude:search" content="A romantic Yalda night love letter. Open a sealed envelope, open a pomegranate, draw a heart in the stars and read a letter by candlelight, with falling snow.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Nunito:wght@400;700&display=swap">
-<style>
-/* a Yalda table at night: art, a few words, one action */
-:root{--night:#140d2b;--wine:#4b1231;--ruby:#c81e4f;--rose:#ff8fab;--cream:#fff4e6;--ink:#3d1a2b;--gold:#f6c66a;
---display:'Cormorant Garamond',Georgia,serif;--body:'Nunito',system-ui,sans-serif;color-scheme:dark}
-html,body{height:100%}
-body{background:radial-gradient(120% 70% at 50% 105%,#8a2a3f,var(--wine) 45%,var(--night)) fixed var(--night);color:var(--cream);font-family:var(--body);text-align:center;overflow-x:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-main{position:relative;min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding-block:28px;
-padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-#stage{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:18px;animation:in 1s ease}
-@keyframes in{from{opacity:0;transform:translateY(16px)}}
-h1{font:600 2.6rem/1.1 var(--display);margin:0;text-wrap:balance}
-p{margin:0;font-size:1.02rem;line-height:1.6;color:#ffd5df}
-button{font:700 1rem var(--body);cursor:pointer;border:0;border-radius:99px;background:var(--cream);color:var(--ink);padding:14px 30px;box-shadow:0 0 24px #f6c66a66}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.art{background:none;box-shadow:none;padding:0;border-radius:16px;width:min(300px,82vw);animation:float 4s ease-in-out infinite}
-svg{display:block;width:100%;height:auto;overflow:visible}
-@keyframes float{50%{transform:translateY(-8px)}}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 1.3s ease-in-out infinite alternate}
-@keyframes flicker{50%{transform:scale(.88,1.12) rotate(-4deg)}100%{transform:scale(1.06,.94) rotate(3deg)}}
-.table{width:min(300px,82vw)}
-.sky{position:relative;width:100%;aspect-ratio:1}
-.sky>svg{position:absolute;inset:0;height:100%}
-.sky button{position:absolute;width:48px;height:48px;padding:0;background:none;box-shadow:none;color:var(--cream);font-size:1.5rem;transform:translate(-50%,-50%)}
-.sky button.next{color:var(--gold);font-size:2.6rem;text-shadow:0 0 16px var(--gold)}
-.paper{background:var(--cream);color:var(--ink);border-radius:6px;padding:34px 26px;width:100%;box-sizing:border-box;font:italic 500 1.35rem/1.55 var(--display);box-shadow:0 0 0 6px var(--cream),0 0 0 7px var(--gold),0 20px 60px #0008}
-.paper p{white-space:pre-line;font:inherit;color:inherit;margin:0 0 1em;opacity:1;animation:in 1.4s ease backwards}
-.player{width:100%;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;text-align:left;
-background:#ffffff14;border:1px solid #ffffff26;border-radius:18px;padding:14px 16px;backdrop-filter:blur(10px)}
-.disc{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--rose);font-size:1.2rem;background:repeating-radial-gradient(#1b1020 0 3px,#33203c 3px 4px)}
-.player.on .disc{animation:spin 4s linear infinite}
-@keyframes spin{to{rotate:360deg}}
-.meta{display:flex;flex-direction:column;min-width:0;line-height:1.35}
-.meta small{color:var(--gold)} .meta span{color:#ffd5df;font-size:.9rem}
-.play{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink);text-decoration:none;transition:scale .2s}
-.play:hover{scale:1.08}
-.player em{grid-column:1/-1;font-size:.75rem;color:#ffd5df;text-align:right}
-button{transition:scale .2s}
-button:not(.art,.sky button):hover{scale:1.04}
-.paper{animation:glow 4s ease-in-out infinite alternate}
-@keyframes glow{to{box-shadow:0 0 0 6px var(--cream),0 0 0 7px var(--gold),0 0 46px #ff8fab66}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-<canvas id="fx" aria-hidden="true"></canvas>
-<main><section id="stage" aria-live="polite"></section></main>
-<script>
-// ===== MAKE IT YOURS =====
-const HER = "Yuki";    // nickname on the envelope
-const ME = "Helas";
-const TRACK = "https://open.spotify.com/track/4LRPiXqCikLlN15c3yImP7";  // paste the Spotify link of the song here to play it inside the page (GitHub site)
-const SONG = "https://open.spotify.com/search/As%20It%20Was%20Harry%20Styles";
-const LETTER = [
-  "It's the longest night of the year, so I finally have enough time to tell you how much I like you. (Almost enough. Hehe.)",
-  "If this night is a poem, you're the line I keep reading again. The candle can burn low and the tea can go cold. I'm not going anywhere.",
-  "I had a whole speech ready. Then I pictured your smile and lost most of it, so here's what survived.",
-  "I want the small things with you: sleepy goodnights, silly photos, long walks with no real destination.",
-  "From tomorrow the days start getting longer. I like that. More daylight to find new reasons to choose you.",
-  "So here's my wish: a bright future, with Luffy-sized grins, big dreams, and your hand in mine for the whole adventure."
-];
-// =========================
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Idea jar</title>
+  <meta name="description" content="Ideas I'm exploring and building.">
+  <meta property="og:title" content="Idea jar">
+  <meta property="og:description" content="Ideas I'm exploring and building.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4.5' fill='%237c83f0'/></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@400;500;700&family=Vazirmatn:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="#top" data-t="logo"></a>
+    <div>
+      <button id="lang" type="button"></button>
+      <button id="theme" type="button" aria-label="Switch light or dark theme">◐</button>
+    </div>
+  </nav>
 
-const $ = s => document.querySelector(s);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function show(html){
-  const s = $('#stage').cloneNode(false); s.innerHTML = html; $('#stage').replaceWith(s);
-  scrollTo(0,0);
-}
-function btn(label, fn){
-  const b = document.createElement('button'); b.textContent = label; b.onclick = fn; $('#stage').append(b);
-}
+  <main id="top">
+    <header>
+      <div>
+        <h1 data-t="title"></h1>
+        <p data-t="intro"></p>
+        <a class="button" href="#ideas" data-t="cta"></a>
+      </div>
+      <canvas id="orb" aria-hidden="true"></canvas>
+    </header>
 
-const HEART = 'M0 12C-22-4-14-20 0-9C14-20 22-4 0 12Z';
-const candle = x => `<g transform="translate(${x} 0)"><circle cy="34" r="26" fill="#f6c66a" opacity=".16"/>
-  <path class="flame" d="M0 18C10 32 8 44 0 44S-10 32 0 18Z" fill="#ffc24d"/><rect x="-9" y="45" width="18" height="62" rx="4" fill="#fff4e6"/></g>`;
-const table = `<svg class="table" viewBox="0 0 300 150" aria-hidden="true">${candle(34)}${candle(266)}
-  <path d="M66 82Q116 160 166 82Z" fill="#2f7d4f"/><path d="M74 82Q116 146 158 82Z" fill="#f4f0d8"/><path d="M80 82Q116 134 152 82Z" fill="#e8405f"/>
-  <g fill="#3d1a2b"><circle cx="101" cy="94" r="3"/><circle cx="118" cy="101" r="3"/><circle cx="133" cy="93" r="3"/></g>
-  <circle cx="200" cy="82" r="31" fill="#c81e4f"/><path d="M188 57L184 40L195 48L200 37L206 48L217 40L212 57Z" fill="#c81e4f"/><circle cx="190" cy="73" r="7" fill="#ff8fab" opacity=".6"/>
-  <rect x="14" y="112" width="272" height="7" rx="3" fill="#f6c66a"/></svg>`;
+    <section id="ideas">
+      <h2 data-t="heading"></h2>
+      <div class="tools">
+        <input id="search" type="search">
+        <div id="filters"></div>
+      </div>
+      <div id="grid"></div>
+      <p id="empty" data-t="empty" hidden></p>
+    </section>
 
-function envelope(){
-  show(`<h1>Yalda mobarak,<br><span id="n"></span></h1><p>For Yekta, on the longest night.</p>
-  <button class="art" id="open" aria-label="Open the letter"><svg viewBox="0 0 300 200">
-  <rect width="300" height="200" rx="14" fill="#fff4e6"/><path d="M4 196L150 90L296 196" fill="none" stroke="#e8cdb4" stroke-width="2"/>
-  <path d="M0 8L150 122L300 8Q296 0 286 0H14Q4 0 0 8Z" fill="#ffe3d3"/>
-  <circle cx="150" cy="118" r="32" fill="#c81e4f"/><circle cx="150" cy="118" r="25" fill="none" stroke="#ff8fab" stroke-width="2"/>
-  <path transform="translate(150 121)" d="${HEART}" fill="#fff4e6"/></svg></button><p>Tap the seal</p>`);
-  $('#n').textContent = HER;
-  $('#open').onclick = pomegranate;
-}
+    <section class="about">
+      <h2 data-t="aboutTitle"></h2>
+      <p data-t="about"></p>
+      <a class="button" id="contact" target="_blank" rel="noopener" data-t="contact"></a>
+    </section>
+  </main>
 
-function pomegranate(){
-  const seeds = [[150,120],[115,145],[185,145],[125,185],[175,185],[150,155],[95,180],[205,180],[150,212]];
-  show(`<h1>Open the pomegranate</h1><p id="t">Every seed is something I love about you. Tap it.</p>
-  <button class="art" id="p" aria-label="Open a seed"><svg viewBox="0 0 300 270">
-  <path d="M112 66L96 18L132 42L150 8L168 42L204 18L188 66Z" fill="#a8163f"/><circle cx="150" cy="160" r="108" fill="#a8163f"/>
-  <circle cx="150" cy="160" r="90" fill="#ffe3d3"/><g id="seeds"></g></svg></button>`);
-  const lines = ["You're so romantic, even a normal day gets ideas.","The way you take care of me. Quietly, you're my safe place.",
-    "You're beautiful. And hot. I checked twice, hehe.","Our \"hehe\". Two tiny words, a whole secret language."];
-  let n = 0;
-  $('#p').onclick = e => {
-    if(n >= lines.length) return;
-    $('#t').textContent = lines[n++];
-    seeds.slice(0, n === lines.length ? seeds.length : n*2).forEach(([x,y],i) => {
-      if(!$('#s'+i)) $('#seeds').insertAdjacentHTML('beforeend',`<g id="s${i}" transform="translate(${x} ${y})"><circle r="17" fill="#d92a5c"/><circle cx="-5" cy="-6" r="4" fill="#ffb3c6"/></g>`);
-    });
-    burst(e.clientX || innerWidth/2, e.clientY || innerHeight/2, 14);
-    if(n === lines.length) btn('Keep going', heart);
-  };
-}
+  <dialog id="detail">
+    <small></small><h3></h3><p></p>
+    <form method="dialog"><button data-t="close"></button></form>
+  </dialog>
 
-function heart(){
-  show(`<h1>One more thing</h1><p id="t">Tap the glowing stars and see what they make.</p>
-  <div class="sky" id="sky"><svg viewBox="0 0 100 100"><path id="fill" d="M50 32L72 14L91 35L76 63L50 88L24 63L9 35L28 14Z" fill="#c81e4f" opacity="0"/>
-  <polyline id="line" fill="none" stroke="#ff8fab" stroke-width="1" stroke-linejoin="round"/></svg></div>`);
-  const pts = [[50,32],[72,14],[91,35],[76,63],[50,88],[24,63],[9,35],[28,14]], path = [];
-  const dots = pts.map(([x,y],i) => {
-    const d = document.createElement('button');
-    d.textContent = '✦'; d.style.left = x+'%'; d.style.top = y+'%'; d.setAttribute('aria-label','Star '+(i+1));
-    d.onclick = () => {
-      if(i !== path.length) return;
-      path.push(x+','+y); d.classList.remove('next');
-      if(i < 7) dots[i+1].classList.add('next');
-      $('#line').setAttribute('points', (i < 7 ? path : [...path, path[0]]).join(' '));
-      if(i === 7){
-        $('#fill').setAttribute('opacity','.55'); $('#t').textContent = "That's mine. You can keep it.";
-        burst(innerWidth/2, innerHeight/2, 50); btn('Read my letter', letter);
-      }
-    };
-    $('#sky').append(d); return d;
-  });
-  dots[0].classList.add('next');
-}
-
-function letter(){
-  show(`${table}<div class="paper" id="l"></div>`);
-  ["Yekta,", ...LETTER, ME].forEach((text,i) => {
-    const p = document.createElement('p'); p.textContent = text; p.style.animationDelay = i*.9+'s'; $('#l').append(p);
-  });
-  btn('I love you too', end);
-}
-
-function song(){
-  const id = (TRACK.match(/track[\/:]([A-Za-z0-9]+)/) || [])[1];
-  // the official Spotify player; previews inside claude.ai can't show it
-  if(id && location.hostname.endsWith('github.io')){
-    const f = document.createElement('iframe');
-    f.src = 'https://open.spotify.com/embed/track/' + id; f.title = 'As It Was';
-    f.allow = 'autoplay; encrypted-media'; f.style.cssText = 'width:100%;height:152px;border:0;border-radius:12px';
-    return $('#stage').append(f);
-  }
-  const d = document.createElement('div'); d.className = 'player';
-  d.innerHTML = `<div class="disc" aria-hidden="true">♥</div><div class="meta"><b>As It Was</b><span>Harry Styles</span></div>
-    <a class="play" target="_blank" rel="noopener" aria-label="Open As It Was in Spotify">▶</a><em>Opens in Spotify</em>`;
-  d.querySelector('a').href = SONG;
-  d.querySelector('a').onclick = () => d.classList.add('on');
-  $('#stage').append(d);
-}
-function end(){
-  show(`${table}<h1>Best Yalda ever.</h1><p>Now come here, asal, and say it to my face.</p>`);
-  song();
-  btn('Read it again', envelope);
-  for(let k=0;k<10;k++) setTimeout(() => burst(Math.random()*innerWidth, Math.random()*innerHeight*.6, 30), k*250);
-}
-
-// snow and hearts
-const cv = $('#fx'), ctx = cv.getContext('2d');
-let snow = [], bits = [];
-function size(){
-  cv.width = innerWidth; cv.height = innerHeight;
-  snow = Array.from({length:60}, () => ({x:Math.random()*cv.width, y:Math.random()*cv.height, r:Math.random()*2+.6, v:Math.random()*.5+.2}));
-}
-// Three little scenes instead of confetti:
-// two hearts that find each other, a balloon with her name, and a heart drawn in sparks.
-const shape = new Path2D(HEART);
-let turn = 0;
-function burst(x,y,n){
-  if(calm) return;
-  const kind = n >= 25 ? 'sparks' : n >= 10 ? 'meet' : ['meet','balloon','sparks'][turn++ % 3];
-  bits.push({kind,x,y,age:0,size:n >= 25 ? 4.5 : 2.2, word:[HER,'asal','Yekta'][turn % 3]});
-}
-function heartAt(x,y,k,color,angle=0){
-  ctx.save(); ctx.translate(x,y); ctx.rotate(angle); ctx.scale(k,k); ctx.fillStyle = color; ctx.fill(shape); ctx.restore();
-}
-function scene(b){
-  const t = ++b.age;
-  if(b.kind === 'meet'){
-    // they spiral in, touch, then beat once as one
-    if(t < 50){
-      const r = 60*(1-t/50), a = t/9, dx = Math.cos(a)*r, dy = Math.sin(a)*r*.6;
-      ctx.globalAlpha = 1; heartAt(b.x+dx,b.y+dy,.6,'#ff8fab',.3); heartAt(b.x-dx,b.y-dy,.6,'#f6c66a',-.3);
-    } else {
-      ctx.globalAlpha = Math.max(0,1-(t-50)/45);
-      heartAt(b.x, b.y-(t-50)*.4, 1.2+Math.sin(Math.min((t-50)/20,1)*3.14)*.6, '#e8405f');
-    }
-    return t < 95;
-  }
-  if(b.kind === 'balloon'){
-    const x = b.x+Math.sin(t/18)*14, y = b.y-t*1.3;
-    ctx.globalAlpha = Math.max(0,1-t/130);
-    ctx.strokeStyle = '#fff4e6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x,y+12);
-    ctx.quadraticCurveTo(x+Math.sin(t/9)*12,y+34,x,y+52); ctx.stroke();
-    heartAt(x,y,1.7,'#e8405f',Math.sin(t/18)*.15);
-    ctx.fillStyle = '#fff4e6'; ctx.font = 'italic 14px Georgia'; ctx.textAlign = 'center'; ctx.fillText(b.word,x,y+68);
-    return t < 130;
-  }
-  // sparks: points of light that travel out to draw a heart, then twinkle away
-  const grow = 1-Math.pow(1-Math.min(t/35,1),3);
-  for(let i=0;i<28;i++){
-    const a = i/28*6.283;
-    const px = 16*Math.sin(a)**3, py = -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
-    ctx.globalAlpha = Math.max(0,1-Math.max(0,t-45)/50) * (.6+.4*Math.sin(t/4+i));
-    ctx.fillStyle = i%2 ? '#f6c66a' : '#ff8fab';
-    ctx.beginPath(); ctx.arc(b.x+px*b.size*grow, b.y+py*b.size*grow+Math.max(0,t-45)*.3, 2.4, 0, 6.28); ctx.fill();
-  }
-  return t < 95;
-}
-function frame(t){
-  ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle = '#fff4e6'; ctx.globalAlpha = .55;
-  for(const f of snow){
-    if(!calm){ f.y += f.v; f.x += Math.sin(t/1500+f.r*9)*.25; if(f.y > cv.height) f.y = -4; }
-    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.28); ctx.fill();
-  }
-  bits = bits.filter(scene);
-  ctx.globalAlpha = 1;
-  requestAnimationFrame(frame);
-}
-addEventListener('resize', size);
-addEventListener('pointerdown', e => burst(e.clientX, e.clientY, 5));
-size(); requestAnimationFrame(frame); envelope();
-</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
